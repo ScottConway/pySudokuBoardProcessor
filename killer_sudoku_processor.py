@@ -82,14 +82,17 @@ class KillerSudokuProcessor:
             
             # Detect grid
             grid_corners = self._detect_grid(image)
+            logger.info(f"Detected grid corners: {grid_corners}")
             if grid_corners is None:
                 raise ValueError("Could not detect Sudoku grid")
             
             # Extract cells
             cells = self._extract_cells(image, grid_corners)
+            logger.info(f"Detected cells: {cells}")
             
             # Detect killer shapes
             shapes = self._detect_killer_shapes(image, grid_corners)
+            logger.info(f"Detected killer shapes: {shapes}")
             
             # Format output
             result = {
@@ -110,6 +113,7 @@ class KillerSudokuProcessor:
     
     def _load_and_preprocess(self, image_path: str) -> np.ndarray:
         """Load image and apply preprocessing"""
+        logger.info(f"Loading image: {image_path}")
         # Load image
         image = cv2.imread(image_path)
         if image is None:
@@ -133,7 +137,9 @@ class KillerSudokuProcessor:
         if self.debug:
             cv2.imshow("Preprocessed", cleaned)
             cv2.waitKey(0)
-        
+
+        logger.info(f"Preprocessed image: {image_path}")
+
         return cleaned
     
     def _detect_grid(self, image: np.ndarray) -> Optional[np.ndarray]:
@@ -204,7 +210,7 @@ class KillerSudokuProcessor:
         # Find the bounding rectangle
         rect = cv2.minAreaRect(points)
         corners = cv2.boxPoints(rect)
-        corners = np.int0(corners)
+        corners = np.int8(corners)
         
         # Order corners: top-left, top-right, bottom-right, bottom-left
         corners = self._order_points(corners)
@@ -244,13 +250,14 @@ class KillerSudokuProcessor:
         for y in range(self.grid_size):
             for x in range(self.grid_size):
                 # Calculate cell boundaries
-                x1 = grid_corners[0][0] + x * cell_width
-                y1 = grid_corners[0][1] + y * cell_height
-                x2 = x1 + cell_width
-                y2 = y1 + cell_height
-                
+                x1 = int(grid_corners[0][0] + x * cell_width)
+                y1 = int(grid_corners[0][1] + y * cell_height)
+                x2 = int(x1 + cell_width)
+                y2 = int(y1 + cell_height)
+                logger.info(f"x1: {x1}, y1: {y1}, x2: {x2}, y2: {y2}")
                 # Extract cell image
                 cell_image = image[y1:y2, x1:x2]
+                logger.info(f"cell image: {cell_image.shape}  x: {x}, y: {y}")
                 
                 # Analyze cell content
                 cell = self._analyze_cell(cell_image, x, y)
@@ -278,6 +285,7 @@ class KillerSudokuProcessor:
             
             # Parse the recognized text
             if text:
+                logger.info(f"cell text: {text}")
                 self._parse_cell_text(text, cell)
             
         except Exception as e:

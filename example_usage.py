@@ -43,7 +43,8 @@ def process_single_image(image_path: str, output_path: str = None, debug: bool =
         
         # Process the image
         result = processor.process_image(image_path)
-        
+
+        logger.info(f"Processed image result: {result}")
         # Format and validate output
         formatter = KillerSudokuJSONFormatter()
         
